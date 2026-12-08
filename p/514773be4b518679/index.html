@@ -48,10 +48,33 @@ body.drag-text [contenteditable]{cursor:move;touch-action:none;outline:1px dashe
 .echo-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:10000;background:#181b22;border:1px solid #c6ff8d88;color:#eef4e6;padding:10px 18px;border-radius:999px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
 .echo-toast.show{display:block}
 .qr.has-qr{padding:4px;background:#ffffff;border-radius:4px}
-.partners .logo.has-logo{border:none!important;padding:3px 6px;border-radius:5px;background:transparent}
+.partners{align-items:center!important;gap:10px 12px!important}
+.partners .logo.has-logo{border:none!important;padding:2px 4px;border-radius:5px;background:transparent;width:auto!important;min-width:34px;height:calc(var(--partner-logo-h, 34px) * var(--logo-scale, 1))!important;max-width:100%;display:inline-flex;align-items:center;justify-content:center}
+body:not(.export-png) .partners .logo.has-logo:hover{outline:1.5px dashed #c6ff8d99;outline-offset:2px}
 .partners .logo.has-logo.light-pill{background:rgba(255,255,255,0.92);padding:4px 8px}
-.partners .logo.has-logo img{width:100%;height:100%;object-fit:contain;display:block}
-.partners .logo.has-text-fallback{border:1px solid rgba(255,255,255,0.3)!important;border-radius:5px;color:#eceef5;font-size:10px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partners .logo.has-logo img{width:auto!important;height:100%!important;max-width:calc(168px * var(--logo-scale, 1));object-fit:contain;display:block}
+.partners .logo.has-text-fallback{border:1px solid rgba(255,255,255,0.3)!important;border-radius:5px;color:#eceef5;font-size:10px;padding:0 8px;width:auto!important;height:var(--partner-logo-h, 34px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandLogo.echo-custom-brand{width:auto!important;height:calc(46px * var(--logo-scale, 1))!important;max-width:360px;overflow:visible!important;display:inline-flex!important;align-items:center}
+.brandLogo.echo-custom-brand img{width:auto!important;height:100%!important;max-width:100%!important;object-fit:contain!important;transform:none!important}
+#logoDialog{border:1px solid #555;border-radius:14px;background:#23252c;color:#fff;padding:20px 22px;width:420px;max-width:95vw;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#logoDialog::backdrop{background:rgba(0,0,0,.72)}
+#logoDialog h3{margin:0 0 6px;font-size:16px}
+#logoDialog .logo-sub{margin:0 0 12px;font-size:12px;color:#aeb3c2}
+#logoStage{width:100%;height:150px;border-radius:10px;border:1px solid #3c404c;background-color:#0b0d12;background-image:linear-gradient(45deg,#151821 25%,transparent 25%),linear-gradient(-45deg,#151821 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#151821 75%),linear-gradient(-45deg,transparent 75%,#151821 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px;margin-bottom:10px}
+#logoStage.light-pill-preview{background:#f2f3f7}
+#logoStage img{max-width:92%;max-height:100%;object-fit:contain;display:block}
+#logoDialog .logo-meta{font-size:12px;color:#c6ff8d;margin-bottom:10px;min-height:18px}
+#logoDialog .logo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;font-size:13px}
+#logoDialog .logo-row input[type=range]{flex:1}
+#logoDialog .logo-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
+#logoDialog .logo-modes button{padding:6px 4px;font-size:12px;border-radius:6px;border:1px solid #555;background:#31343e;color:#ddd}
+#logoDialog .logo-modes button.active{background:#c6ff8d;color:#111318;border-color:#c6ff8d;font-weight:700}
+#logoDialog .logo-checks{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:#d6dae6;margin:8px 0 12px}
+#logoDialog .logo-checks label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+#logoDialog .logo-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px;border-top:1px solid #383c48;padding-top:12px}
+#logoDialog .logo-actions .spacer{flex:1}
+#logoDialog .logo-btn-primary{background:#c6ff8d;color:#101318;border-color:#c6ff8d;font-weight:700}
+#logoDialog .logo-btn-danger{background:#472a2d;border-color:#7c4249;color:#ffd0d5}
 body.export-png{background:#030304!important}
 body.export-png header,body.export-png dialog,body.export-png .echo-toast{display:none!important}
 body.export-png main{padding:0!important;gap:0!important;display:block!important}
@@ -83,7 +106,7 @@ let fitting=false;function scheduleFit(){if(fitting)return;fitting=true;requestA
 document.addEventListener('input',scheduleFit);document.addEventListener('change',scheduleFit);window.addEventListener('load',scheduleFit);document.querySelectorAll('.poster-content').forEach(c=>new MutationObserver(scheduleFit).observe(c,{childList:true,subtree:true,characterData:true}));fitPosters();
 
 let cropImage=null,cropState=null;
-function ensureCrop(){if(document.querySelector('#cropDialog'))return;document.body.insertAdjacentHTML('beforeend',``);let stage=document.querySelector('#cropStage');stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY,ox=cropState.x,oy=cropState.y;stage.onpointermove=v=>{cropState.x=ox+v.clientX-x;cropState.y=oy+v.clientY-y;renderCrop()};stage.onpointerup=stage.onpointercancel=()=>stage.onpointermove=null};document.querySelector('#cropZoom').oninput=e=>{cropState.zoom=Number(e.target.value);renderCrop()};document.querySelector('#cropCancel').onclick=()=>document.querySelector('#cropDialog').close();document.querySelector('#cropApply').onclick=()=>{let st=cropState;applyAvatarCrop(cropImage,st);cropImage.dataset.cropX=st.x;cropImage.dataset.cropY=st.y;cropImage.dataset.cropZoom=st.zoom;document.querySelector('#cropDialog').close()}}
+function ensureCrop(){if(document.querySelector('#cropDialog'))return;document.body.insertAdjacentHTML('beforeend',`<dialog id="cropDialog"><b>调整头像裁切</b><p style="font-size:13px;color:#bbb">拖动照片对准人脸，滑动调整缩放。</p><div id="cropStage"><img draggable="false"></div><label>缩放 <input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1"></label><button id="cropCancel">取消</button> <button id="cropApply">应用裁切</button></dialog>`);let stage=document.querySelector('#cropStage');stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY,ox=cropState.x,oy=cropState.y;stage.onpointermove=v=>{cropState.x=ox+v.clientX-x;cropState.y=oy+v.clientY-y;renderCrop()};stage.onpointerup=stage.onpointercancel=()=>stage.onpointermove=null};document.querySelector('#cropZoom').oninput=e=>{cropState.zoom=Number(e.target.value);renderCrop()};document.querySelector('#cropCancel').onclick=()=>document.querySelector('#cropDialog').close();document.querySelector('#cropApply').onclick=()=>{let st=cropState;applyAvatarCrop(cropImage,st);cropImage.dataset.cropX=st.x;cropImage.dataset.cropY=st.y;cropImage.dataset.cropZoom=st.zoom;document.querySelector('#cropDialog').close()}}
 function openCrop(im){ensureCrop();cropImage=im;cropState={x:Number(im.dataset.cropX||0),y:Number(im.dataset.cropY||0),zoom:Number(im.dataset.cropZoom||1)};let preview=document.querySelector('#cropStage img');preview.src=im.src;preview.onload=renderCrop;document.querySelector('#cropZoom').value=cropState.zoom;document.querySelector('#cropDialog').showModal();if(preview.complete)renderCrop()}
 function renderCrop(){let im=document.querySelector('#cropStage img');if(!im.naturalWidth)return;let base=Math.max(260/im.naturalWidth,260/im.naturalHeight),w=im.naturalWidth*base*cropState.zoom,h=im.naturalHeight*base*cropState.zoom;cropState.x=Math.max(-(w-260)/2,Math.min((w-260)/2,cropState.x));cropState.y=Math.max(-(h-260)/2,Math.min((h-260)/2,cropState.y));im.style.width=w+'px';im.style.height=h+'px';im.style.left=(260-w)/2+cropState.x+'px';im.style.top=(260-h)/2+cropState.y+'px'}
 document.addEventListener('click',e=>{let im=e.target.closest('.avatar img');if(im){e.preventDefault();e.stopImmediatePropagation();openCrop(im)}},true);
@@ -225,65 +248,394 @@ document.querySelectorAll('.avatar img').forEach(im=>{let restore=()=>applyAvata
     }
   });
 
-  function normalizeLogoOnDarkBg(imgEl, slotEl) {
-    if (imgEl.dataset.normalized) return;
-    imgEl.dataset.normalized = '1';
-    try {
-      const w = imgEl.naturalWidth || 0, h = imgEl.naturalHeight || 0;
-      if (!w || !h || w > 4096 || h > 4096) return;
-      const scale = Math.min(1, 640 / Math.max(w, h));
-      const cw = Math.max(1, Math.round(w * scale));
-      const ch = Math.max(1, Math.round(h * scale));
-      const c = document.createElement('canvas');
-      c.width = cw; c.height = ch;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(imgEl, 0, 0, cw, ch);
-      const data = ctx.getImageData(0, 0, cw, ch).data;
+  function processLogoCanvas(imgSource, opts) {
+    opts = opts || {};
+    const doCutout = opts.cutout !== false;
+    const tol = Math.max(4, Math.min(120, Number(opts.tolerance != null ? opts.tolerance : 38)));
+    const removeInterior = opts.removeInterior !== false;
+    const colorMode = opts.colorMode || 'auto'; // 'auto' | 'original' | 'invert' | 'white'
+    const doTrim = opts.trim !== false;
 
+    const w = imgSource.naturalWidth || imgSource.width || 0;
+    const h = imgSource.naturalHeight || imgSource.height || 0;
+    if (!w || !h || w > 6000 || h > 6000) return null;
+
+    const scale = Math.min(1, 840 / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(imgSource, 0, 0, cw, ch);
+    const imgData = ctx.getImageData(0, 0, cw, ch);
+    const d = imgData.data;
+    const total = cw * ch;
+
+    let wasCutout = false;
+    let bgR = 255, bgG = 255, bgB = 255;
+
+    // Step 1: Auto-cutout solid background via typed-array BFS flood-fill + edge decontamination
+    if (doCutout && cw >= 4 && ch >= 4) {
+      let borderTotal = 0, borderTrans = 0;
+      const borderIdx = [];
+      for (let x = 0; x < cw; x++) {
+        borderIdx.push(x);
+        borderIdx.push((ch - 1) * cw + x);
+      }
+      for (let y = 1; y < ch - 1; y++) {
+        borderIdx.push(y * cw);
+        borderIdx.push(y * cw + (cw - 1));
+      }
+      const buckets = new Map();
+      for (let k = 0; k < borderIdx.length; k++) {
+        const p = borderIdx[k] * 4;
+        borderTotal++;
+        if (d[p + 3] < 24) {
+          borderTrans++;
+        } else {
+          const key = ((d[p] >> 4) << 8) | ((d[p + 1] >> 4) << 4) | (d[p + 2] >> 4);
+          buckets.set(key, (buckets.get(key) || 0) + 1);
+        }
+      }
+
+      const transRatio = borderTotal ? (borderTrans / borderTotal) : 0;
+      if (transRatio < 0.55 && buckets.size > 0) {
+        let bestKey = 0, bestCount = -1;
+        buckets.forEach((cnt, key) => {
+          if (cnt > bestCount) { bestCount = cnt; bestKey = key; }
+        });
+        const approxR = ((bestKey >> 8) & 15) * 16 + 8;
+        const approxG = ((bestKey >> 4) & 15) * 16 + 8;
+        const approxB = (bestKey & 15) * 16 + 8;
+        let sumR = 0, sumG = 0, sumB = 0, matchCount = 0;
+        for (let k = 0; k < borderIdx.length; k++) {
+          const p = borderIdx[k] * 4;
+          if (d[p + 3] < 24) continue;
+          const dr = d[p] - approxR, dg = d[p + 1] - approxG, db = d[p + 2] - approxB;
+          if (dr * dr + dg * dg + db * db <= 34 * 34) {
+            sumR += d[p]; sumG += d[p + 1]; sumB += d[p + 2]; matchCount++;
+          }
+        }
+        const opaqueBorder = Math.max(1, borderTotal - borderTrans);
+        const matchRatio = matchCount / opaqueBorder;
+        if (matchCount > 0 && (matchRatio >= 0.38 || opts.forceCutout)) {
+          bgR = sumR / matchCount;
+          bgG = sumG / matchCount;
+          bgB = sumB / matchCount;
+          const feather = Math.max(18, Math.round(tol * 0.65));
+          const maxDist = tol + feather;
+          const maxDistSq = maxDist * maxDist;
+          const tolSq = tol * tol;
+
+          const state = new Uint8Array(total); // 0=unvisited, 1=removed bg, 2=feathered edge
+          const queue = new Int32Array(total);
+          let head = 0, tail = 0;
+
+          const enqueueIfBg = (idx) => {
+            if (state[idx] !== 0) return;
+            const p = idx * 4;
+            if (d[p + 3] < 20) {
+              state[idx] = 1;
+              queue[tail++] = idx;
+              return;
+            }
+            const dr = d[p] - bgR, dg = d[p + 1] - bgG, db = d[p + 2] - bgB;
+            const dsq = dr * dr + dg * dg + db * db;
+            if (dsq <= tolSq) {
+              state[idx] = 1;
+              queue[tail++] = idx;
+            } else if (dsq <= maxDistSq) {
+              state[idx] = 2;
+            }
+          };
+
+          for (let k = 0; k < borderIdx.length; k++) enqueueIfBg(borderIdx[k]);
+
+          while (head < tail) {
+            const idx = queue[head++];
+            const x = idx % cw;
+            const y = (idx - x) / cw;
+            if (x > 0) enqueueIfBg(idx - 1);
+            if (x + 1 < cw) enqueueIfBg(idx + 1);
+            if (y > 0) enqueueIfBg(idx - cw);
+            if (y + 1 < ch) enqueueIfBg(idx + cw);
+          }
+
+          // Apply exterior removal + smooth anti-aliased edge decontamination
+          let removedCount = 0;
+          for (let i = 0; i < total; i++) {
+            const p = i * 4;
+            if (state[i] === 1) {
+              d[p + 3] = 0;
+              removedCount++;
+            } else if (state[i] === 2) {
+              const dr = d[p] - bgR, dg = d[p + 1] - bgG, db = d[p + 2] - bgB;
+              const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+              const t = Math.max(0, Math.min(1, (dist - tol) / feather));
+              const newA = Math.round(d[p + 3] * t);
+              if (newA <= 4) {
+                d[p + 3] = 0;
+              } else {
+                const alphaF = Math.max(0.18, t);
+                d[p] = Math.max(0, Math.min(255, Math.round((d[p] - bgR * (1 - alphaF)) / alphaF)));
+                d[p + 1] = Math.max(0, Math.min(255, Math.round((d[p + 1] - bgG * (1 - alphaF)) / alphaF)));
+                d[p + 2] = Math.max(0, Math.min(255, Math.round((d[p + 2] - bgB * (1 - alphaF)) / alphaF)));
+                d[p + 3] = newA;
+              }
+            }
+          }
+
+          // Step 1b: Smart interior hole cutout (e.g. enclosed white inside O / A / 口)
+          const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+          const bgSat = Math.max(bgR, bgG, bgB) - Math.min(bgR, bgG, bgB);
+          if (removeInterior && removedCount > total * 0.03 && bgSat <= 36 && (bgLum >= 205 || bgLum <= 48)) {
+            const innerTol = Math.min(tol * 0.88, 44);
+            const innerTolSq = innerTol * innerTol;
+            const innerMax = innerTol + Math.max(14, Math.round(feather * 0.75));
+            const innerMaxSq = innerMax * innerMax;
+            const visited = new Uint8Array(total);
+            const comp = new Int32Array(total);
+            const edgeList = new Int32Array(total);
+
+            for (let start = 0; start < total; start++) {
+              if (state[start] !== 0 || visited[start]) continue;
+              const sp = start * 4;
+              if (d[sp + 3] < 24) continue;
+              const sdr = d[sp] - bgR, sdg = d[sp + 1] - bgG, sdb = d[sp + 2] - bgB;
+              if (sdr * sdr + sdg * sdg + sdb * sdb > innerTolSq) continue;
+
+              let cHead = 0, cTail = 0, eTail = 0;
+              visited[start] = 1;
+              comp[cTail++] = start;
+              let darkOrNeutralTouch = 0, brightColorfulTouch = 0;
+
+              while (cHead < cTail) {
+                const idx = comp[cHead++];
+                const x = idx % cw;
+                const y = (idx - x) / cw;
+                const nbs = [];
+                if (x > 0) nbs.push(idx - 1);
+                if (x + 1 < cw) nbs.push(idx + 1);
+                if (y > 0) nbs.push(idx - cw);
+                if (y + 1 < ch) nbs.push(idx + cw);
+                for (let n = 0; n < nbs.length; n++) {
+                  const nb = nbs[n];
+                  if (visited[nb] || state[nb] === 1) continue;
+                  const np = nb * 4;
+                  if (d[np + 3] < 24) continue;
+                  const dr = d[np] - bgR, dg = d[np + 1] - bgG, db = d[np + 2] - bgB;
+                  const dsq = dr * dr + dg * dg + db * db;
+                  if (dsq <= innerTolSq) {
+                    visited[nb] = 1;
+                    comp[cTail++] = nb;
+                  } else {
+                    if (dsq <= innerMaxSq && eTail < total) edgeList[eTail++] = nb;
+                    const nLum = 0.299 * d[np] + 0.587 * d[np + 1] + 0.114 * d[np + 2];
+                    const nSat = Math.max(d[np], d[np + 1], d[np + 2]) - Math.min(d[np], d[np + 1], d[np + 2]);
+                    if (nSat >= 48 && nLum >= 75) brightColorfulTouch++;
+                    else darkOrNeutralTouch++;
+                  }
+                }
+              }
+
+              // Keep intentional white shapes surrounded purely by bright colored badges (e.g. white text inside a red circle),
+              // while cleanly punching out letter holes bounded by dark/neutral strokes.
+              const shouldPunch = opts.forceInterior || darkOrNeutralTouch >= brightColorfulTouch * 0.45;
+              if (shouldPunch) {
+                for (let k = 0; k < cTail; k++) {
+                  const p = comp[k] * 4;
+                  d[p + 3] = 0;
+                  state[comp[k]] = 1;
+                }
+                const fSpan = Math.max(1, innerMax - innerTol);
+                for (let k = 0; k < eTail; k++) {
+                  const idx = edgeList[k];
+                  if (state[idx] === 1) continue;
+                  const p = idx * 4;
+                  const dr = d[p] - bgR, dg = d[p + 1] - bgG, db = d[p + 2] - bgB;
+                  const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+                  const t = Math.max(0, Math.min(1, (dist - innerTol) / fSpan));
+                  const newA = Math.round(d[p + 3] * t);
+                  if (newA <= 4) {
+                    d[p + 3] = 0;
+                  } else {
+                    const alphaF = Math.max(0.2, t);
+                    d[p] = Math.max(0, Math.min(255, Math.round((d[p] - bgR * (1 - alphaF)) / alphaF)));
+                    d[p + 1] = Math.max(0, Math.min(255, Math.round((d[p + 1] - bgG * (1 - alphaF)) / alphaF)));
+                    d[p + 2] = Math.max(0, Math.min(255, Math.round((d[p + 2] - bgB * (1 - alphaF)) / alphaF)));
+                    d[p + 3] = newA;
+                  }
+                }
+              }
+            }
+          }
+
+          if (removedCount > total * 0.02) wasCutout = true;
+        }
+      }
+    }
+
+    // Step 2: Analyze remaining opaque foreground pixels
+    let visWeight = 0, lumWeight = 0, darkWeight = 0, darkNeutralWeight = 0, colorfulWeight = 0;
+    for (let i = 0; i < total; i++) {
+      const p = i * 4;
+      const a = d[p + 3];
+      if (a < 28) continue;
+      const r = d[p], g = d[p + 1], b = d[p + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
+      const wt = a / 255;
+      visWeight += wt;
+      lumWeight += lum * wt;
+      if (lum < 105) darkWeight += wt;
+      if (lum < 115 && sat < 45) darkNeutralWeight += wt;
+      if (sat >= 48 && lum >= 45) colorfulWeight += wt;
+    }
+
+    const avgLum = visWeight > 0 ? (lumWeight / visWeight) : 128;
+    const darkRatio = visWeight > 0 ? (darkWeight / visWeight) : 0;
+    const darkNeutralRatio = visWeight > 0 ? (darkNeutralWeight / visWeight) : 0;
+    const colorfulRatio = visWeight > 0 ? (colorfulWeight / visWeight) : 0;
+
+    // Step 3: Color transform (auto black->white, full invert, pure white silhouette, or original)
+    let wasInverted = false;
+    if (colorMode === 'white') {
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        if (d[p + 3] < 8) continue;
+        d[p] = 255; d[p + 1] = 255; d[p + 2] = 255;
+      }
+      wasInverted = true;
+    } else if (colorMode === 'invert') {
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        if (d[p + 3] < 8) continue;
+        d[p] = 255 - d[p];
+        d[p + 1] = 255 - d[p + 1];
+        d[p + 2] = 255 - d[p + 2];
+      }
+      wasInverted = true;
+    } else if (colorMode === 'auto') {
+      const mostlyDark = darkRatio >= 0.48 || avgLum < 95;
+      if (mostlyDark && colorfulRatio < 0.18) {
+        // Monochrome dark/black logo -> invert cleanly to crisp white
+        for (let i = 0; i < total; i++) {
+          const p = i * 4;
+          if (d[p + 3] < 8) continue;
+          d[p] = 255 - d[p];
+          d[p + 1] = 255 - d[p + 1];
+          d[p + 2] = 255 - d[p + 2];
+        }
+        wasInverted = true;
+      } else if ((mostlyDark && colorfulRatio >= 0.18) || darkNeutralRatio >= 0.18) {
+        // Colorful icon + black text -> keep colorful icon & invert black/dark-gray text to white!
+        for (let i = 0; i < total; i++) {
+          const p = i * 4;
+          if (d[p + 3] < 8) continue;
+          const r = d[p], g = d[p + 1], b = d[p + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
+          if (lum < 120 && sat < 48) {
+            d[p] = 255 - r;
+            d[p + 1] = 255 - g;
+            d[p + 2] = 255 - b;
+          } else if (lum < 58 && sat >= 48) {
+            // Gently brighten very dark colored strokes so they stay visible on #090b10
+            const boost = 2.1;
+            d[p] = Math.min(255, Math.round(r * boost + 45));
+            d[p + 1] = Math.min(255, Math.round(g * boost + 45));
+            d[p + 2] = Math.min(255, Math.round(b * boost + 45));
+          }
+        }
+        wasInverted = true;
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+
+    // Step 4: Auto-trim transparent bounding box so logos fill slots evenly
+    let outCanvas = c;
+    if (doTrim) {
       let minX = cw, minY = ch, maxX = -1, maxY = -1;
-      let transparentPixels = 0;
-      let lumSum = 0, visCount = 0;
-      const total = cw * ch;
-
       for (let y = 0; y < ch; y++) {
         for (let x = 0; x < cw; x++) {
-          const i = (y * cw + x) * 4;
-          const a = data[i + 3];
-          if (a < 20) {
-            transparentPixels++;
-          } else {
+          if (d[(y * cw + x) * 4 + 3] >= 16) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
-            lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            visCount++;
           }
         }
       }
-
-      const hasAlphaBg = (transparentPixels / total) > 0.08;
-      const avgLum = visCount > 0 ? (lumSum / visCount) : 128;
-
-      // Auto-decide light pill: transparent light/white logos sit directly on dark poster; dark/opaque logos get a crisp light pill
-      if (hasAlphaBg && avgLum >= 165) {
-        slotEl.classList.remove('light-pill');
-      } else {
-        slotEl.classList.add('light-pill');
-      }
-
-      // Auto-crop excessive transparent padding so logos scale evenly
-      if (hasAlphaBg && maxX >= minX && maxY >= minY) {
+      if (maxX >= minX && maxY >= minY) {
         const bw = maxX - minX + 1, bh = maxY - minY + 1;
-        if (bw < cw * 0.88 || bh < ch * 0.88) {
-          const pad = Math.max(2, Math.round(Math.min(bw, bh) * 0.06));
+        if (bw < cw * 0.94 || bh < ch * 0.94) {
+          const pad = Math.max(2, Math.round(Math.min(bw, bh) * 0.04));
           const sx = Math.max(0, minX - pad), sy = Math.max(0, minY - pad);
           const sw = Math.min(cw - sx, bw + pad * 2), sh = Math.min(ch - sy, bh + pad * 2);
-          const out = document.createElement('canvas');
-          out.width = sw; out.height = sh;
-          out.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
-          imgEl.src = out.toDataURL('image/png');
+          const trimmed = document.createElement('canvas');
+          trimmed.width = sw; trimmed.height = sh;
+          trimmed.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
+          outCanvas = trimmed;
         }
+      }
+    }
+
+    return {
+      dataUrl: outCanvas.toDataURL('image/png'),
+      wasCutout: wasCutout,
+      wasInverted: wasInverted,
+      avgLum: Math.round(avgLum),
+      darkRatio: Math.round(darkRatio * 100),
+    };
+  }
+
+  function downscaleOrigDataUrl(dataUrl, maxDim, cb) {
+    const im = new Image();
+    im.onload = () => {
+      const w = im.naturalWidth || 0, h = im.naturalHeight || 0;
+      if (!w || !h) { cb(dataUrl, im); return; }
+      if (Math.max(w, h) <= maxDim) { cb(dataUrl, im); return; }
+      const s = maxDim / Math.max(w, h);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * s));
+      c.height = Math.max(1, Math.round(h * s));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const small = c.toDataURL('image/png');
+      const im2 = new Image();
+      im2.onload = () => cb(small, im2);
+      im2.src = small;
+    };
+    im.onerror = () => cb(dataUrl, null);
+    im.src = dataUrl;
+  }
+
+  function normalizeLogoOnDarkBg(imgEl, slotEl) {
+    if (imgEl.dataset.normalized) return;
+    imgEl.dataset.normalized = '1';
+    try {
+      if (!imgEl.dataset.origSrc && imgEl.src && imgEl.src.startsWith('data:image/')) {
+        imgEl.dataset.origSrc = imgEl.src;
+      }
+      const res = processLogoCanvas(imgEl, {
+        cutout: slotEl.dataset.logoCutout !== '0',
+        tolerance: Number(slotEl.dataset.logoTol || 38),
+        removeInterior: slotEl.dataset.logoInterior !== '0',
+        colorMode: slotEl.dataset.logoColorMode || 'auto',
+        trim: true,
+      });
+      if (res && res.dataUrl) {
+        imgEl.src = res.dataUrl;
+        slotEl.classList.remove('light-pill');
+        slotEl.dataset.logoCutout = slotEl.dataset.logoCutout || '1';
+        slotEl.dataset.logoTol = slotEl.dataset.logoTol || '38';
+        slotEl.dataset.logoInterior = slotEl.dataset.logoInterior || '1';
+        slotEl.dataset.logoColorMode = slotEl.dataset.logoColorMode || 'auto';
+        if (!slotEl.dataset.logoScale) {
+          slotEl.dataset.logoScale = '1';
+          slotEl.style.setProperty('--logo-scale', '1');
+        }
+        if (typeof window.fitPosters === 'function') window.fitPosters();
       }
     } catch (e) {}
   }
@@ -296,9 +648,12 @@ document.querySelectorAll('.avatar img').forEach(im=>{let restore=()=>applyAvata
         slot.className = 'logo upload';
         if (pt.data_url && pt.data_url.startsWith('data:image/')) {
           slot.classList.add('has-logo');
-          if (pt.needs_light_pill) slot.classList.add('light-pill');
+          slot.dataset.logoName = pt.name || '合作伙伴';
+          slot.dataset.logoScale = '1';
+          slot.style.setProperty('--logo-scale', '1');
           const img = document.createElement('img');
           img.alt = pt.name || '合作伙伴';
+          img.dataset.origSrc = pt.data_url;
           img.onload = () => normalizeLogoOnDarkBg(img, slot);
           img.src = pt.data_url;
           if (img.complete && img.naturalWidth > 0) normalizeLogoOnDarkBg(img, slot);
@@ -632,6 +987,14 @@ document.querySelectorAll('.avatar img').forEach(im=>{let restore=()=>applyAvata
         if (im.complete && im.naturalWidth) restore();
         else im.addEventListener('load', restore, { once: true });
       });
+      document.querySelectorAll('.partners .logo img').forEach(im => {
+        const slot = im.closest('.logo');
+        if (slot && !im.dataset.normalized) {
+          if (im.complete && im.naturalWidth) normalizeLogoOnDarkBg(im, slot);
+          else im.addEventListener('load', () => normalizeLogoOnDarkBg(im, slot), { once: true });
+        }
+      });
+      if (typeof syncLogoSizeUI === 'function') syncLogoSizeUI();
       if (typeof window.fitPosters === 'function') window.fitPosters();
     }
 
@@ -725,10 +1088,337 @@ document.querySelectorAll('.avatar img').forEach(im=>{let restore=()=>applyAvata
       reader.readAsDataURL(f);
     });
 
+    // ---- Interactive Logo Studio (#logoDialog): Auto Cutout + Black->White Invert + Per-Logo & Global Resize ----
+    let logoSizeInput = null;
+    function getPartnerLogoHeight() {
+      const box = document.querySelector('.partners');
+      if (box) {
+        const raw = box.style.getPropertyValue('--partner-logo-h') || getComputedStyle(box).getPropertyValue('--partner-logo-h');
+        const n = parseFloat(raw);
+        if (Number.isFinite(n) && n >= 16 && n <= 120) return Math.round(n);
+      }
+      return 34;
+    }
+    function syncLogoSizeUI() {
+      if (logoSizeInput) logoSizeInput.value = String(getPartnerLogoHeight());
+    }
+    function applyPartnerLogoHeight(nextPx) {
+      const px = Math.max(18, Math.min(96, Math.round(Number(nextPx) || 34)));
+      document.querySelectorAll('.partners').forEach(box => {
+        box.style.setProperty('--partner-logo-h', px + 'px');
+      });
+      if (logoSizeInput) logoSizeInput.value = String(px);
+      if (typeof window.fitPosters === 'function') window.fitPosters();
+      scheduleDraftSave();
+    }
+
+    const logoFileInput = document.createElement('input');
+    logoFileInput.type = 'file';
+    logoFileInput.accept = 'image/*';
+    logoFileInput.style.display = 'none';
+    document.body.appendChild(logoFileInput);
+
+    let logoTargetSlot = null;
+    let logoDialogState = null;
+
+    function getMatchingLogoSlots(slot, syncBoth) {
+      if (!slot) return [];
+      if (!syncBoth) return [slot];
+      if (slot.classList.contains('brandLogo')) {
+        return Array.from(document.querySelectorAll('.brandLogo'));
+      }
+      const box = slot.closest('.partners');
+      if (!box) return [slot];
+      const idx = Array.from(box.children).indexOf(slot);
+      if (idx < 0) return [slot];
+      const out = [];
+      document.querySelectorAll('.partners').forEach(b => {
+        if (b.children[idx]) out.push(b.children[idx]);
+      });
+      return out.length ? out : [slot];
+    }
+
+    function applyProcessedToSlot(slot, origSrc, processedUrl, st) {
+      const isBrand = slot.classList.contains('brandLogo');
+      slot.classList.remove('has-text-fallback');
+      if (isBrand) {
+        slot.classList.add('echo-custom-brand');
+      } else {
+        slot.classList.add('has-logo');
+        slot.classList.toggle('light-pill', Boolean(st.lightPill));
+      }
+      slot.dataset.logoCutout = st.cutout ? '1' : '0';
+      slot.dataset.logoTol = String(st.tolerance);
+      slot.dataset.logoInterior = st.removeInterior ? '1' : '0';
+      slot.dataset.logoColorMode = st.colorMode;
+      slot.dataset.logoScale = String(st.scale);
+      slot.style.setProperty('--logo-scale', String(st.scale));
+      slot.innerHTML = '';
+      const img = document.createElement('img');
+      img.alt = slot.dataset.logoName || (isBrand ? '品牌 Logo' : '合作伙伴');
+      img.dataset.origSrc = origSrc;
+      img.dataset.normalized = '1';
+      img.src = processedUrl;
+      slot.appendChild(img);
+    }
+
+    function clearLogoSlot(slot) {
+      const isBrand = slot.classList.contains('brandLogo');
+      if (isBrand) return;
+      slot.classList.remove('has-logo', 'light-pill', 'has-text-fallback');
+      delete slot.dataset.logoCutout;
+      delete slot.dataset.logoTol;
+      delete slot.dataset.logoInterior;
+      delete slot.dataset.logoColorMode;
+      delete slot.dataset.logoScale;
+      slot.style.removeProperty('--logo-scale');
+      slot.textContent = '上传伙伴 LOGO';
+    }
+
+    function ensureLogoDialog() {
+      let dlg = document.getElementById('logoDialog');
+      if (dlg) return dlg;
+      document.body.insertAdjacentHTML('beforeend', `
+        <dialog id="logoDialog">
+          <h3>✨ Logo 抠图、反白与大小调节</h3>
+          <p class="logo-sub">自动去除背景并把黑色 Logo 反转成白色，适配深色海报底色。</p>
+          <div id="logoStage"><img id="logoPreviewImg" alt="Logo 预览"></div>
+          <div id="logoMeta" class="logo-meta"></div>
+          <div class="logo-checks">
+            <label><input type="checkbox" id="logoOptCutout" checked> 自动抠图（去背景）</label>
+            <label><input type="checkbox" id="logoOptInterior" checked> 抠除文字内部封闭白底</label>
+            <label><input type="checkbox" id="logoOptLightPill"> 浅色底块</label>
+            <label><input type="checkbox" id="logoOptSyncBoth" checked> 同步封面与嘉宾页</label>
+          </div>
+          <div class="logo-row">
+            <span>抠图容差</span>
+            <input type="range" id="logoOptTol" min="8" max="110" step="1" value="38">
+            <span id="logoOptTolVal" style="width:34px;text-align:right">38</span>
+          </div>
+          <div style="font-size:12px;color:#aeb3c2;margin-top:6px">颜色处理</div>
+          <div class="logo-modes" id="logoColorModes">
+            <button type="button" data-mode="auto">自动黑变白</button>
+            <button type="button" data-mode="invert">反色</button>
+            <button type="button" data-mode="white">纯白</button>
+            <button type="button" data-mode="original">原色</button>
+          </div>
+          <div class="logo-row">
+            <span>该 Logo 大小</span>
+            <input type="range" id="logoOptScale" min="0.4" max="2.4" step="0.05" value="1">
+            <span id="logoOptScaleVal" style="width:44px;text-align:right">100%</span>
+          </div>
+          <div class="logo-actions">
+            <button type="button" id="logoBtnReplace">📷 换图</button>
+            <button type="button" id="logoBtnClear" class="logo-btn-danger">清空</button>
+            <span class="spacer"></span>
+            <button type="button" id="logoBtnCancel">取消</button>
+            <button type="button" id="logoBtnApply" class="logo-btn-primary">应用</button>
+          </div>
+        </dialog>
+      `);
+      dlg = document.getElementById('logoDialog');
+
+      const previewImg = dlg.querySelector('#logoPreviewImg');
+      const stageEl = dlg.querySelector('#logoStage');
+      const metaEl = dlg.querySelector('#logoMeta');
+      const chkCutout = dlg.querySelector('#logoOptCutout');
+      const chkInterior = dlg.querySelector('#logoOptInterior');
+      const chkLightPill = dlg.querySelector('#logoOptLightPill');
+      const chkSyncBoth = dlg.querySelector('#logoOptSyncBoth');
+      const rngTol = dlg.querySelector('#logoOptTol');
+      const valTol = dlg.querySelector('#logoOptTolVal');
+      const rngScale = dlg.querySelector('#logoOptScale');
+      const valScale = dlg.querySelector('#logoOptScaleVal');
+      const modeBtns = dlg.querySelectorAll('#logoColorModes button');
+
+      function refreshLogoPreview() {
+        if (!logoDialogState || !logoDialogState.origImg) return;
+        const st = logoDialogState;
+        valTol.textContent = String(st.tolerance);
+        valScale.textContent = Math.round(st.scale * 100) + '%';
+        stageEl.classList.toggle('light-pill-preview', Boolean(st.lightPill));
+        modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === st.colorMode));
+
+        const res = processLogoCanvas(st.origImg, {
+          cutout: st.cutout,
+          forceCutout: st.cutout && st.tolerance > 42,
+          tolerance: st.tolerance,
+          removeInterior: st.removeInterior,
+          forceInterior: st.removeInterior && st.tolerance > 48,
+          colorMode: st.colorMode,
+          trim: true,
+        });
+        if (res && res.dataUrl) {
+          st.processedUrl = res.dataUrl;
+          previewImg.src = res.dataUrl;
+          const baseH = st.isBrand ? 46 : getPartnerLogoHeight();
+          previewImg.style.height = Math.min(126, Math.max(18, Math.round(baseH * st.scale))) + 'px';
+          const tags = [];
+          if (res.wasCutout) tags.push('已自动抠图');
+          else if (st.cutout) tags.push('原图透明底');
+          if (res.wasInverted) {
+            if (st.colorMode === 'white') tags.push('已转纯白');
+            else if (st.colorMode === 'invert') tags.push('已反转颜色');
+            else tags.push('检测到深色已自动反白');
+          }
+          tags.push('显示高度约 ' + Math.round(baseH * st.scale) + 'px');
+          metaEl.textContent = tags.join(' · ');
+        }
+      }
+
+      dlg._refreshPreview = refreshLogoPreview;
+      chkCutout.onchange = () => { if (!logoDialogState) return; logoDialogState.cutout = chkCutout.checked; refreshLogoPreview(); };
+      chkInterior.onchange = () => { if (!logoDialogState) return; logoDialogState.removeInterior = chkInterior.checked; refreshLogoPreview(); };
+      chkLightPill.onchange = () => { if (!logoDialogState) return; logoDialogState.lightPill = chkLightPill.checked; refreshLogoPreview(); };
+      rngTol.oninput = () => { if (!logoDialogState) return; logoDialogState.tolerance = Number(rngTol.value); refreshLogoPreview(); };
+      rngScale.oninput = () => { if (!logoDialogState) return; logoDialogState.scale = Number(rngScale.value); refreshLogoPreview(); };
+      modeBtns.forEach(btn => {
+        btn.onclick = () => {
+          if (!logoDialogState) return;
+          logoDialogState.colorMode = btn.dataset.mode;
+          refreshLogoPreview();
+        };
+      });
+
+      dlg.querySelector('#logoBtnReplace').onclick = () => {
+        logoFileInput.value = '';
+        logoFileInput.click();
+      };
+      dlg.querySelector('#logoBtnClear').onclick = () => {
+        if (!logoTargetSlot) return;
+        const targets = getMatchingLogoSlots(logoTargetSlot, chkSyncBoth.checked);
+        targets.forEach(s => clearLogoSlot(s));
+        dlg.close();
+        if (typeof window.fitPosters === 'function') window.fitPosters();
+        scheduleDraftSave();
+        showToast('已清空该 Logo 槽位');
+      };
+      dlg.querySelector('#logoBtnCancel').onclick = () => dlg.close();
+      dlg.querySelector('#logoBtnApply').onclick = () => {
+        if (!logoTargetSlot || !logoDialogState || !logoDialogState.processedUrl) {
+          dlg.close();
+          return;
+        }
+        const targets = getMatchingLogoSlots(logoTargetSlot, chkSyncBoth.checked);
+        targets.forEach(s => applyProcessedToSlot(s, logoDialogState.origSrc, logoDialogState.processedUrl, logoDialogState));
+        dlg.close();
+        if (typeof window.fitPosters === 'function') window.fitPosters();
+        saveDraftNow(false);
+        showToast('✅ 已更新 Logo 效果与大小');
+      };
+      return dlg;
+    }
+
+    function openLogoEditor(slot, overrideOrigSrc) {
+      const dlg = ensureLogoDialog();
+      logoTargetSlot = slot;
+      const isBrand = slot.classList.contains('brandLogo');
+      const curImg = slot.querySelector('img');
+      const origSrc = overrideOrigSrc || (curImg && (curImg.dataset.origSrc || curImg.src)) || '';
+      if (!origSrc) {
+        logoFileInput.value = '';
+        logoFileInput.click();
+        return;
+      }
+
+      const st = {
+        isBrand: isBrand,
+        origSrc: origSrc,
+        origImg: null,
+        processedUrl: origSrc,
+        cutout: slot.dataset.logoCutout ? slot.dataset.logoCutout !== '0' : true,
+        tolerance: Number(slot.dataset.logoTol || 38),
+        removeInterior: slot.dataset.logoInterior ? slot.dataset.logoInterior !== '0' : true,
+        colorMode: slot.dataset.logoColorMode || (isBrand ? 'original' : 'auto'),
+        scale: Math.max(0.4, Math.min(2.4, Number(slot.dataset.logoScale || 1))),
+        lightPill: slot.classList.contains('light-pill'),
+      };
+      logoDialogState = st;
+
+      dlg.querySelector('#logoOptCutout').checked = st.cutout;
+      dlg.querySelector('#logoOptInterior').checked = st.removeInterior;
+      dlg.querySelector('#logoOptLightPill').checked = st.lightPill;
+      dlg.querySelector('#logoOptTol').value = String(st.tolerance);
+      dlg.querySelector('#logoOptScale').value = String(st.scale);
+      dlg.querySelector('#logoBtnClear').style.display = isBrand ? 'none' : '';
+
+      const loader = new Image();
+      loader.onload = () => {
+        st.origImg = loader;
+        dlg._refreshPreview();
+      };
+      loader.src = origSrc;
+      if (!dlg.open) dlg.showModal();
+    }
+
+    // Intercept clicks on partner logo slots & brandLogo in capture phase so we run auto-cutout/invert & open #logoDialog
+    document.addEventListener('click', e => {
+      const slot = e.target && e.target.closest && e.target.closest('.partners .logo, .brandLogo');
+      if (!slot || !slot.closest('.poster')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      logoTargetSlot = slot;
+      const hasImg = slot.querySelector('img');
+      if (hasImg) {
+        openLogoEditor(slot);
+      } else {
+        logoFileInput.value = '';
+        logoFileInput.click();
+      }
+    }, true);
+
+    logoFileInput.addEventListener('change', () => {
+      const f = logoFileInput.files && logoFileInput.files[0];
+      if (!f || !logoTargetSlot) return;
+      const slot = logoTargetSlot;
+      const reader = new FileReader();
+      reader.onload = () => {
+        downscaleOrigDataUrl(reader.result, 900, (cleanOrig, origImg) => {
+          const isBrand = slot.classList.contains('brandLogo');
+          const st = {
+            isBrand: isBrand,
+            origSrc: cleanOrig,
+            origImg: origImg,
+            processedUrl: cleanOrig,
+            cutout: true,
+            tolerance: 38,
+            removeInterior: true,
+            colorMode: 'auto',
+            scale: Math.max(0.4, Math.min(2.4, Number(slot.dataset.logoScale || 1))),
+            lightPill: false,
+          };
+          if (origImg) {
+            const res = processLogoCanvas(origImg, {
+              cutout: true,
+              tolerance: 38,
+              removeInterior: true,
+              colorMode: 'auto',
+              trim: true,
+            });
+            if (res && res.dataUrl) {
+              st.processedUrl = res.dataUrl;
+              const targets = getMatchingLogoSlots(slot, true);
+              targets.forEach(s => applyProcessedToSlot(s, cleanOrig, res.dataUrl, st));
+              if (typeof window.fitPosters === 'function') window.fitPosters();
+              scheduleDraftSave();
+              const msg = res.wasCutout && res.wasInverted
+                ? '✨ 已自动抠图并反白，可继续微调大小与容差'
+                : (res.wasCutout ? '✨ 已自动抠图，可继续微调大小' : (res.wasInverted ? '✨ 检测到深色 Logo，已自动反白' : '✅ 已上传 Logo，可调节大小与颜色'));
+              showToast(msg, 3200);
+            }
+          }
+          openLogoEditor(slot, cleanOrig);
+        });
+      };
+      reader.readAsDataURL(f);
+    });
+
     // Direct 3:4 HD PNG Export right inside the browser (1200x1600 @ 2x)
     async function exportSinglePoster(posterEl, filename) {
       const dlg = document.getElementById('cropDialog');
       if (dlg && dlg.open) dlg.close();
+      const ldlg = document.getElementById('logoDialog');
+      if (ldlg && ldlg.open) ldlg.close();
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       const prevDrag = document.body.classList.contains('drag-text');
       document.body.classList.remove('drag-text');
@@ -879,9 +1569,31 @@ document.querySelectorAll('.avatar img').forEach(im=>{let restore=()=>applyAvata
         hdr.appendChild(fontCtrl);
       }
 
+      // Global Partner Logo Size control (placed right next to partner count selector)
+      const logoCtrl = document.createElement('span');
+      logoCtrl.className = 'echo-font-ctrl';
+      logoCtrl.id = 'echoLogoSizeCtrl';
+      logoCtrl.innerHTML = '<span>Logo 大小</span><button type="button" id="echoLogoMinus">-</button><input id="echoLogoSize" type="number" min="18" max="96" step="2" value="34" title="统一调整所有伙伴 Logo 高度(px)"><span>px</span><button type="button" id="echoLogoPlus">+</button>';
+      logoSizeInput = logoCtrl.querySelector('#echoLogoSize');
+      syncLogoSizeUI();
+      logoCtrl.querySelector('#echoLogoMinus').onclick = () => applyPartnerLogoHeight((Number(logoSizeInput.value) || 34) - 4);
+      logoCtrl.querySelector('#echoLogoPlus').onclick = () => applyPartnerLogoHeight((Number(logoSizeInput.value) || 34) + 4);
+      logoSizeInput.addEventListener('change', () => applyPartnerLogoHeight(logoSizeInput.value));
+      logoSizeInput.addEventListener('input', () => {
+        const v = Number(logoSizeInput.value);
+        if (v >= 18 && v <= 96) applyPartnerLogoHeight(v);
+      });
+      const partnerCountSel = hdr.querySelector('#partnerCount');
+      const partnerLabel = partnerCountSel && partnerCountSel.closest('label');
+      if (partnerLabel) {
+        partnerLabel.insertAdjacentElement('afterend', logoCtrl);
+      } else {
+        hdr.appendChild(logoCtrl);
+      }
+
       const tip = hdr.querySelector('small:last-of-type');
       if (tip) {
-        tip.textContent = '点文字改内容/字号/颜色 · 点头像裁切缩放/换图 · 拖光斑调氛围 · 所有修改自动暂存';
+        tip.textContent = '点文字改内容/字号/颜色 · 点头像裁切缩放/换图 · 点 Logo 自动抠图/黑变白/调大小 · 所有修改自动暂存';
       }
     }
   }
@@ -892,6 +1604,8 @@ document.querySelectorAll('.avatar img').forEach(im=>{let restore=()=>applyAvata
     window.save = function() {
       const dlg = document.getElementById('cropDialog');
       if (dlg) dlg.remove();
+      const ldlg = document.getElementById('logoDialog');
+      if (ldlg) ldlg.remove();
       const c = document.getElementById('echo-poster-config');
       const h = document.getElementById('echo-poster-hydrator');
       if (c) c.remove();
